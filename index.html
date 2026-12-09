@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Ghar Design Studio — Nepali Home Plan Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #e9edf0;
+        --panel: #ffffff;
+        --panel-2: #f4f7f8;
+        --ink: #15242f;
+        --ink-soft: #43545f;
+        --muted: #71828d;
+        --line: #cfd9de;
+        --line-strong: #9fb0ba;
+        --brick: #bc4a1e;
+        --brick-dark: #9c3a13;
+        --teal: #0e5a55;
+        --teal-soft: #e2efed;
+        --gold: #b07d1e;
+        --sheet: #fdfdfa;
+        --head-bg: #13222d;
+        --head-ink: #f2f5f6;
+        --shadow: 0 10px 30px rgba(21, 36, 47, .10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b141b;
+          --panel: #14222d;
+          --panel-2: #1a2b38;
+          --ink: #e9f0f3;
+          --ink-soft: #b9c8d0;
+          --muted: #8496a1;
+          --line: #2a3d4a;
+          --line-strong: #46606f;
+          --brick: #e0703c;
+          --brick-dark: #e0703c;
+          --teal: #4fb3a9;
+          --teal-soft: #173330;
+          --gold: #d9a83f;
+          --head-bg: #0a1219;
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+      /* ---------- Header ---------- */
+      header.band {
+        background: var(--head-bg);
+        color: var(--head-ink);
+        border-bottom: 4px solid var(--brick);
+      }
+      .band-in {
+        max-width: 1560px; margin: 0 auto;
+        padding: 26px 22px 22px;
+        display: flex; flex-wrap: wrap; gap: 18px 34px; align-items: flex-end; justify-content: space-between;
+      }
+      .band h1 {
+        font-family: "Bricolage Grotesque", "Archivo", sans-serif;
+        font-weight: 800; font-size: clamp(30px, 4.6vw, 52px);
+        line-height: .98; letter-spacing: -.01em; margin: 0;
+      }
+      .band h1 .accent { color: #e0703c; }
+      .band .sub { margin: 10px 0 0; max-width: 560px; color: #b9c8d0; font-size: 15px; }
+      .band .sub strong { color: #fff; font-weight: 600; }
+      .band-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+      .band-stat {
+        border: 1px solid #33505f; border-radius: 10px; padding: 8px 14px; min-width: 118px;
+        background: rgba(255,255,255,.03);
+      }
+      .band-stat .v { font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 600; color: #fff; }
+      .band-stat .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8fa5b1; margin-top: 1px; }
+
+      /* ---------- Studio grid ---------- */
+      .studio {
+        max-width: 1560px; margin: 0 auto;
+        padding: 18px;
+        display: grid; gap: 18px;
+        grid-template-columns: 302px minmax(0, 1fr) 336px;
+        align-items: start;
+      }
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      .card-h {
+        padding: 14px 16px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      }
+      .card-h h2 {
+        font-family: "Bricolage Grotesque", sans-serif; font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -.01em;
+      }
+      .card-h .tag { font-size: 11px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+      .card-b { padding: 4px 16px 16px; }
+
+      /* ---------- Controls ---------- */
+      .controls { position: sticky; top: 14px; }
+      .ctl-group { padding: 12px 0 4px; border-top: 1px dashed var(--line); }
+      .ctl-group:first-child { border-top: 0; padding-top: 2px; }
+      .ctl-label {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft);
+        margin-bottom: 8px;
+      }
+      .ctl-label .val { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--brick); letter-spacing: 0; text-transform: none; font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+      .chip {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--ink);
+        border-radius: 999px; padding: 6px 12px; font: 600 12.5px "Archivo", sans-serif; cursor: pointer; min-height: 2.25rem;
+      }
+      .chip:hover { border-color: var(--brick); }
+      .chip[aria-pressed="true"] { background: var(--brick); border-color: var(--brick); color: #fff; }
+      .seg { display: flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+      .seg button {
+        flex: 1; appearance: none; border: 0; border-right: 1px solid var(--line); background: var(--panel-2);
+        color: var(--ink-soft); font: 600 13px "Archivo", sans-serif; padding: 8px 4px; cursor: pointer; min-height: 2.5rem;
+      }
+      .seg button:last-child { border-right: 0; }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+      @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { background: #e9f0f3; color: #14222d; } }
+      .seg.teal button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+      input[type="range"] { width: 100%; accent-color: var(--brick); min-height: 2rem; padding: 0; }
+      .stepper { display: flex; align-items: stretch; gap: 8px; }
+      .stepper button {
+        width: 44px; appearance: none; border: 1px solid var(--line-strong); background: var(--panel-2);
+        border-radius: 10px; font-size: 19px; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 2.5rem;
+      }
+      .stepper .n {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+        border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2);
+        font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600;
+      }
+      .stepper .n small { font-family: "Archivo", sans-serif; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+      .toggle-row { display: flex; gap: 7px; flex-wrap: wrap; }
+      .note { font-size: 12.5px; color: var(--muted); margin: 8px 0 2px; }
+
+      /* ---------- Plan stage ---------- */
+      .stage { overflow: hidden; }
+      .stage-bar {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+        padding: 12px 16px; border-bottom: 1px solid var(--line);
+      }
+      .floor-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+      .floor-tabs button {
+        appearance: none; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--ink-soft);
+        border-radius: 8px; padding: 7px 13px; font: 700 13px "Archivo", sans-serif; cursor: pointer; min-height: 2.5rem;
+      }
+      .floor-tabs button[aria-pressed="true"] { background: var(--brick); border-color: var(--brick); color: #fff; }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn {
+        appearance: none; border-radius: 9px; padding: 8px 14px; cursor: pointer;
+        font: 700 13px "Archivo", sans-serif; display: inline-flex; align-items: center; gap: 7px; min-height: 2.5rem;
+        border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
+      }
+      .btn svg { width: 15px; height: 15px; flex: none; }
+      .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .btn:hover { filter: brightness(1.06); }
+      .sheet-wrap {
+        padding: 16px;
+        background:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 26px 26px;
+        background-color: var(--panel-2);
+      }
+      .sheet {
+        background: var(--sheet); border: 1.5px solid #8a9aa3; border-radius: 4px;
+        box-shadow: 0 6px 22px rgba(21,36,47,.16);
+        padding: 10px 8px 4px;
+      }
+      .sheet svg { display: block; width: 100%; height: auto; }
+      .sheet + .sheet { margin-top: 16px; }
+      .sheet-title {
+        display: flex; justify-content: space-between; align-items: baseline; padding: 2px 8px 6px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #43545f; border-bottom: 1px solid #d8dfe2; margin-bottom: 6px;
+      }
+      .sheet-title b { font-family: "Archivo", sans-serif; font-size: 13.5px; color: #15242f; letter-spacing: .02em; }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 16px 14px; font-size: 12px; color: var(--muted); }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(21,36,47,.35); display: inline-block; }
+
+      /* ---------- Insights ---------- */
+      .insights { display: grid; gap: 18px; }
+      .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .stat {
+        border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--panel-2);
+      }
+      .stat .v { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16.5px; }
+      .stat .k { font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.3; }
+      .cost-total { font-family: "Bricolage Grotesque", sans-serif; font-size: 31px; font-weight: 800; line-height: 1.05; }
+      .cost-total small { font-size: 14px; color: var(--muted); font-family: "Archivo", sans-serif; font-weight: 600; }
+      .bar-row { margin-top: 9px; }
+      .bar-row .lab { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); }
+      .bar-row .lab b { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--ink); }
+      .bar { height: 7px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; margin-top: 3px; overflow: hidden; }
+      .bar i { display: block; height: 100%; background: var(--brick); border-radius: 99px; }
+      .bar.teal i { background: var(--teal); } .bar.gold i { background: var(--gold); }
+      .vastu-score { display: flex; align-items: center; gap: 14px; }
+      .score-ring {
+        width: 74px; height: 74px; border-radius: 50%; flex: none; display: grid; place-items: center;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 19px; color: var(--ink);
+      }
+      .score-ring span { background: var(--panel); width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+      .rule-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; }
+      .rule-list li { display: flex; gap: 9px; font-size: 13px; color: var(--ink-soft); align-items: flex-start; }
+      .rule-list .mark {
+        flex: none; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+        font-size: 11px; font-weight: 800; color: #fff; background: var(--teal);
+      }
+      .rule-list li.miss .mark { background: #b3452e; }
+      .rule-list li.miss { color: var(--muted); }
+      .sched { display: grid; gap: 0; }
+      .sched .floor-name {
+        font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--brick);
+        padding: 10px 0 4px;
+      }
+      .sched .row {
+        display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line);
+        font-size: 13px;
+      }
+      .sched .row:last-child { border-bottom: 0; }
+      .sched .row .r { font-weight: 600; }
+      .sched .row .d { font-family: "IBM Plex Mono", monospace; color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+      .tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 13.5px; color: var(--ink-soft); }
+      .tips li { padding-left: 16px; position: relative; }
+      .tips li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; background: var(--brick); border-radius: 2px; }
+      .tips b { color: var(--ink); }
+      .elev-wrap svg { display: block; width: 100%; height: auto; }
+      footer.foot {
+        max-width: 1560px; margin: 0 auto; padding: 4px 22px 30px; color: var(--muted); font-size: 12.5px;
+        display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: space-between;
+      }
+
+      @media (max-width: 1240px) {
+        .studio { grid-template-columns: 290px minmax(0, 1fr); }
+        .insights { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: start; }
+      }
+      @media (max-width: 780px) {
+        .studio { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
+        .controls { position: static; }
+        .insights { grid-template-columns: minmax(0, 1fr); }
+        .band-in { padding: 20px 16px 16px; }
+        .sheet-wrap { padding: 10px; }
+        .stat-grid { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="band-in">
+        <div>
+          <h1>Ghar Design <span class="accent">Studio</span></h1>
+          <p class="sub">A parametric home planner for Nepali plots. Set your land, bedrooms and facing — it <strong>draws a real floor plan</strong>, checks it against <strong>Vastu</strong>, and prices it in <strong>rupees</strong>. Built for the way homes actually get built here: RCC frame, brick infill, room for the family to grow.</p>
+        </div>
+        <div class="band-stats">
+          <div class="band-stat"><div class="v" id="hs-area">—</div><div class="k">Plot area</div></div>
+          <div class="band-stat"><div class="v" id="hs-built">—</div><div class="k">Built-up area</div></div>
+          <div class="band-stat"><div class="v" id="hs-cost">—</div><div class="k">Est. cost</div></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="studio">
+      <!-- ============ CONTROLS ============ -->
+      <aside class="card controls" aria-label="Design controls">
+        <div class="card-h"><h2>Design your ghar</h2><span class="tag">LIVE</span></div>
+        <div class="card-b">
+          <div class="ctl-group">
+            <div class="ctl-label">Start from a typical plot</div>
+            <div class="chips" id="presets">
+              <button class="chip" data-preset="kathmandu">4 Aana · Kathmandu</button>
+              <button class="chip" data-preset="compact">30 × 40 · Compact</button>
+              <button class="chip" data-preset="family">32 × 50 · Family</button>
+              <button class="chip" data-preset="terai">40 × 60 · Terai</button>
+              <button class="chip" data-preset="hills">26 × 38 · Hills</button>
+            </div>
+          </div>
+
+          <div class="ctl-group">
+            <div class="ctl-label">Plot width <span class="val" id="v-width">32 ft</span></div>
+            <input type="range" id="in-width" min="22" max="60" step="1" value="32" aria-label="Plot width in feet" />
+            <div class="ctl-label" style="margin-top:10px;">Plot depth <span class="val" id="v-depth">50 ft</span></div>
+            <input type="range" id="in-depth" min="30" max="80" step="1" value="50" aria-label="Plot depth in feet" />
+            <p class="note" id="land-note">—</p>
+          </div>
+
+          <div class="ctl-group">
+            <div class="ctl-label">Road faces</div>
+            <div class="seg" id="seg-facing" role="group" aria-label="Road facing direction">
+              <button data-facing="south" aria-pressed="true">South</button>
+              <button data-facing="east" aria-pressed="false">East</button>
+              <button data-facing="north" aria-pressed="false">North</button>
+              <button data-facing="west" aria-pressed="false">West</button>
+            </div>
+            <p class="note">The road, main gate and deeper front setback move to this side. North stays up on the drawing.</p>
+          </div>
+
+          <div class="ctl-group">
+            <div class="ctl-label">Bedrooms</div>
+            <div class="stepper">
+              <button id="bed-minus" aria-label="Fewer bedrooms">−</button>
+              <div class="n"><span id="v-beds">3</span><small>BHK</small></div>
+              <button id="bed-plus" aria-label="More bedrooms">+</button>
+            </div>
+            <div class="ctl-label" style="margin-top:12px;">Floors</div>
+            <div class="stepper">
+              <button id="fl-minus" aria-label="Fewer floors">−</button>
+              <div class="n"><span id="v-floors">2</span><small>storeys</small></div>
+              <button id="fl-plus" aria-label="More floors">+</button>
+            </div>
+          </div>
+
+          <div class="ctl-group">
+            <div class="ctl-label">Layout mode</div>
+            <div class="seg teal" id="seg-vastu" role="group" aria-label="Layout mode">
+              <button data-vastu="on" aria-pressed="true">Vastu-aligned</button>
+              <button data-vastu="off" aria-pressed="false">Free plan</button>
+            </div>
+            <div class="ctl-label" style="margin-top:12px;">Include</div>
+            <div class="toggle-row" id="toggles">
+              <button class="chip" data-toggle="puja" aria-pressed="true">Puja room</button>
+              <button class="chip" data-toggle="parking" aria-pressed="true">Parking</button>
+              <button class="chip" data-toggle="store" aria-pressed="true">Store room</button>
+            </div>
+          </div>
+
+          <div class="ctl-group">
+            <div class="ctl-label">Finishing level</div>
+            <div class="seg" id="seg-finish" role="group" aria-label="Finishing level">
+              <button data-finish="basic" aria-pressed="false">Basic</button>
+              <button data-finish="standard" aria-pressed="true">Standard</button>
+              <button data-finish="premium" aria-pressed="false">Premium</button>
+            </div>
+            <div class="ctl-label" style="margin-top:12px;">Roof</div>
+            <div class="seg" id="seg-roof" role="group" aria-label="Roof type">
+              <button data-roof="flat" aria-pressed="true">Flat terrace</button>
+              <button data-roof="sloped" aria-pressed="false">Sloped</button>
+            </div>
+            <p class="note">Rates are indicative 2026 build rates for an RCC-frame home. A sloped roof adds roughly 4% over a flat slab.</p>
+          </div>
+
+          <div class="ctl-group">
+            <button class="btn" id="btn-shuffle" style="width:100%; justify-content:center;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+              Surprise me with a plot
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ============ PLAN STAGE ============ -->
+      <section class="card stage" aria-label="Generated floor plans">
+        <div class="stage-bar">
+          <div class="floor-tabs" id="floor-tabs" role="group" aria-label="Choose floor to view"></div>
+          <div class="actions">
+            <button class="btn" id="btn-png">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Plan PNG
+            </button>
+            <button class="btn primary" id="btn-brief">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+              Download brief
+            </button>
+          </div>
+        </div>
+        <div class="sheet-wrap" id="sheet-wrap"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <!-- ============ INSIGHTS ============ -->
+      <div class="insights">
+        <section class="card">
+          <div class="card-h"><h2>The numbers</h2><span class="tag">AREA</span></div>
+          <div class="card-b">
+            <div class="stat-grid" id="stat-grid"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Cost estimate</h2><span class="tag">NPR</span></div>
+          <div class="card-b">
+            <div class="cost-total" id="cost-total">—</div>
+            <p class="note" id="cost-rate" style="margin-top:2px;">—</p>
+            <div id="cost-bars"></div>
+            <p class="note">Excludes land, municipal approval fees and furniture. Treat as a planning figure — a detailed BOQ from your engineer comes before you sign with a contractor.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Vastu check</h2><span class="tag">DIRECTION</span></div>
+          <div class="card-b">
+            <div class="vastu-score">
+              <div class="score-ring" id="score-ring"><span id="score-num">—</span></div>
+              <div>
+                <div style="font-weight:700;" id="score-word">—</div>
+                <div style="font-size:12.5px; color:var(--muted);" id="score-sub">—</div>
+              </div>
+            </div>
+            <ul class="rule-list" id="rule-list"></ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Front elevation</h2><span class="tag">SKETCH</span></div>
+          <div class="card-b elev-wrap" id="elev-wrap"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Room schedule</h2><span class="tag">SIZES</span></div>
+          <div class="card-b"><div class="sched" id="sched"></div></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2>Before you build</h2><span class="tag">NEPAL</span></div>
+          <div class="card-b">
+            <ul class="tips">
+              <li><b>Seismic first.</b> Design the RCC frame to Nepal Building Code NBC 105 — ductile detailing is not optional in this country.</li>
+              <li><b>Approvals.</b> Most municipalities need the naksa passed before you pour the plinth; setbacks here follow the common 5 ft front / 3 ft side pattern, but your ward office's bylaws win.</li>
+              <li><b>Water.</b> Pair the municipal line with a borewell, an underground tank and rainwater recharge — dry-season supply is the real design problem.</li>
+              <li><b>Grow later.</b> Columns and stairs in this plan are placed so one more floor can go up without cutting the slab.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span>Ghar Design Studio — concept plans for discussion with your architect or engineer, not construction drawings.</span>
+      <span class="mono" id="foot-spec">—</span>
+    </footer>
+
+    <script>
+    "use strict";
+    /* ================= State ================= */
+    var state = {
+      width: 32, depth: 50, facing: "south",
+      beds: 3, floors: 2,
+      vastu: true, puja: true, parking: true, store: true,
+      finish: "standard", roof: "flat",
+      view: "all" /* all | 0 | 1 | 2 */
+    };
+    var RATES = { basic: 3200, standard: 4300, premium: 5900 };
+    var FINISH_LABEL = { basic: "Basic", standard: "Standard", premium: "Premium" };
+    var AANA = 342.25, ROPANI = 5476;
+
+    /* ================= Helpers ================= */
+    function $(id) { return document.getElementById(id); }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function fmtFt(ft) {
+      var f = Math.floor(ft), inch = Math.round((ft - f) * 12);
+      if (inch === 12) { f += 1; inch = 0; }
+      return inch ? f + "\u2032" + inch + "\u2033" : f + "\u2032";
+    }
+    function fmtDims(w, h) { return fmtFt(w) + " \u00D7 " + fmtFt(h); }
+    function groupIN(n) { /* lakh / crore digit grouping */
+      var s = String(Math.round(n)), sign = "";
+      if (s.charAt(0) === "-") { sign = "-"; s = s.slice(1); }
+      if (s.length <= 3) return sign + s;
+      var last = s.slice(-3), rest = s.slice(0, -3), out = [];
+      while (rest.length > 2) { out.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+      if (rest) out.unshift(rest);
+      return sign + out.join(",") + "," + last;
+    }
+    function fmtNPR(n) {
+      if (n >= 10000000) return "NPR " + (n / 10000000).toFixed(2) + " crore";
+      if (n >= 100000) return "NPR " + (n / 100000).toFixed(1) + " lakh";
+      return "NPR " + groupIN(n);
+    }
+    function landUnits(sqft) {
+      if (sqft >= ROPANI) return (sqft / ROPANI).toFixed(2) + " ropani";
+      return (sqft / AANA).toFixed(2) + " aana";
+    }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+    /* ================= Layout engine =================
+       Building-local coordinates: x 0..1 west→east, y 0..1 north→south.
+       Slots are fixed fractions of the footprint; functions are assigned
+       to slots depending on mode, so the staircase never moves floors. */
+    function slot(x, y, w, h) { return { x: x, y: y, w: w, h: h }; }
+    var SLOTS = {
+      nw:  slot(0.00, 0.00, 0.45, 0.34),
+      nb:  slot(0.45, 0.00, 0.17, 0.34),
+      ne1: slot(0.62, 0.00, 0.18, 0.34),
+      ne2: slot(0.80, 0.00, 0.20, 0.34),
+      ne:  slot(0.62, 0.00, 0.38, 0.34),
+      mw:  slot(0.00, 0.34, 0.45, 0.30),
+      mc:  slot(0.45, 0.34, 0.35, 0.30),
+      me:  slot(0.80, 0.34, 0.20, 0.30),
+      sw:  slot(0.00, 0.64, 0.42, 0.36),
+      sc:  slot(0.42, 0.64, 0.26, 0.36),
+      se:  slot(0.68, 0.64, 0.32, 0.36)
+    };
+    function room(s, name, type) { return { s: s, name: name, type: type }; }
+
+    function groundRooms(L) {
+      var rooms = [], beds = L.bedGround, single = L.floors === 1;
+      var bedNo = 1;
+      function nextBed(label) { var n = label || ("Bedroom " + bedNo); bedNo++; return n; }
+      if (single && L.beds >= 4) {
+        /* One-storey large family: living merges with the middle band. */
+        rooms.push(room(SLOTS.nw, nextBed("Bedroom 1"), "bed"));
+        rooms.push(room(SLOTS.nb, "Bath / WC", "bath"));
+        rooms.push(room(SLOTS.ne, nextBed(), "bed"));
+        rooms.push(room(SLOTS.mw, nextBed(), "bed"));
+        rooms.push(room(slot(0.45, 0.34, 0.35, 0.30), "Living + Dining", "living"));
+        rooms.push(room(SLOTS.me, "Staircase", "stair"));
+        rooms.push(room(SLOTS.sw, nextBed(), "bed"));
+        if (L.beds >= 5) rooms.push(room(SLOTS.sc, nextBed(), "bed"));
+        else rooms.push(room(SLOTS.sc, "Passage", "passage"));
+        rooms.push(room(SLOTS.se, "Kitchen", "kitchen"));
+        return rooms;
+      }
+      /* North band */
+      rooms.push(room(SLOTS.nw, single && L.beds === 1 ? "Master Bedroom" : "Parents' Bedroom", "bed")); bedNo = 2;
+      rooms.push(room(SLOTS.nb, "Bath / WC", "bath"));
+      if (single && L.beds >= 3) {
+        rooms.push(room(SLOTS.ne, nextBed(), "bed"));
+      } else if (L.vastu) {
+        rooms.push(room(SLOTS.ne1, L.store ? "Store" : "Laundry", "store"));
+        rooms.push(room(SLOTS.ne2, L.puja ? "Puja Room" : "Store", L.puja ? "puja" : "store"));
+      } else {
+        rooms.push(room(SLOTS.ne1, L.puja ? "Puja Room" : "Store", L.puja ? "puja" : "store"));
+        rooms.push(room(SLOTS.ne2, L.store ? "Store" : "Laundry", "store"));
+      }
+      /* Middle band */
+      if (beds >= 2) rooms.push(room(SLOTS.mw, nextBed(), "bed"));
+      else rooms.push(room(SLOTS.mw, "Family Room", "family"));
+      rooms.push(room(SLOTS.mc, "Passage", "passage"));
+      rooms.push(room(SLOTS.me, "Staircase", "stair"));
+      /* South band */
+      rooms.push(room(SLOTS.sw, "Living Room", "living"));
+      if (L.vastu) {
+        rooms.push(room(SLOTS.sc, "Dining", "dining"));
+        rooms.push(room(SLOTS.se, "Kitchen", "kitchen"));
+      } else {
+        rooms.push(room(SLOTS.sc, "Kitchen", "kitchen"));
+        rooms.push(room(SLOTS.se, "Dining", "dining"));
+      }
+      return rooms;
+    }
+
+    function upperRooms(L, floorIdx, bedsHere, isTop, bedStart, isFirstUpper) {
+      var rooms = [];
+      /* Bedroom priority: Vastu puts the master in the south-west;
+         the free plan puts it in the north-east. */
+      var order = L.vastu ? ["sw", "nw", "ne", "se"] : ["ne", "nw", "sw", "se"];
+      var names = {};
+      for (var i = 0; i < bedsHere && i < order.length; i++) {
+        names[order[i]] = (i === 0 && isFirstUpper) ? "Master Bedroom" : ("Bedroom " + (bedStart + i + 1));
+      }
+      function bedOr(key, fallbackName, fallbackType) {
+        if (names[key]) return room(SLOTS[key === "ne" ? "ne" : key], names[key], "bed");
+        return room(SLOTS[key === "ne" ? "ne" : key], fallbackName, fallbackType);
+      }
+      rooms.push(bedOr("nw", floorIdx === 0 ? "Guest / Study" : "Study", floorIdx === 0 ? "family" : "study"));
+      rooms.push(room(SLOTS.nb, "Bath / WC", "bath"));
+      rooms.push(bedOr("ne", isTop ? "Open Terrace" : "Family Lounge", isTop ? "terrace" : "family"));
+      rooms.push(room(SLOTS.mw, "Family Living", "family"));
+      rooms.push(room(SLOTS.mc, "Passage / Study", "passage"));
+      rooms.push(room(SLOTS.me, "Staircase", "stair"));
+      rooms.push(bedOr("sw", "Bedroom", "bed"));
+      rooms.push(room(SLOTS.sc, names.sw ? "Dress / Bath" : "Bath / WC", "bath"));
+      if (names.se) rooms.push(room(SLOTS.se, names.se, "bed"));
+      else rooms.push(room(SLOTS.se, isTop ? "Balcony / Terrace" : "Store / Utility", isTop ? "terrace" : "store"));
+      return rooms;
+    }
+
+    function computeLayout() {
+      var L = {
+        width: state.width, depth: state.depth, facing: state.facing,
+        beds: state.beds, floors: state.floors, vastu: state.vastu,
+        puja: state.puja, parking: state.parking, store: state.store
+      };
+      /* Setbacks: deeper on the road side. */
+      var side = L.width < 28 ? 2 : 3, front = 6, back = 3;
+      L.off = { l: side, r: side, t: back, b: back };
+      if (L.facing === "south") { L.off.b = front; L.off.t = back; }
+      if (L.facing === "north") { L.off.t = front; L.off.b = back; }
+      if (L.facing === "east")  { L.off.r = front; L.off.l = side; }
+      if (L.facing === "west")  { L.off.l = front; L.off.r = side; }
+      L.bw = L.width - L.off.l - L.off.r;
+      L.bd = L.depth - L.off.t - L.off.b;
+      L.footprint = L.bw * L.bd;
+      L.plotArea = L.width * L.depth;
+      L.builtUp = L.footprint * L.floors;
+
+      /* Distribute bedrooms across floors. */
+      var perFloor = [];
+      if (L.floors === 1) { L.bedGround = L.beds; perFloor = [L.beds]; }
+      else {
+        L.bedGround = L.beds >= 5 ? 2 : 1;
+        var rest = L.beds - L.bedGround;
+        if (L.floors === 2) perFloor = [L.bedGround, rest];
+        else {
+          var f2 = Math.min(3, rest), f3 = rest - f2;
+          perFloor = [L.bedGround, f2, f3];
+        }
+      }
+      L.floorsData = [];
+      var bedCursor = L.bedGround;
+      for (var i = 0; i < L.floors; i++) {
+        var isTop = i === L.floors - 1;
+        var rooms = i === 0 ? groundRooms(L) : upperRooms(L, i - 1, perFloor[i], isTop, bedCursor, i === 1);
+        if (i > 0) bedCursor += perFloor[i];
+        /* Convert fractions to feet. */
+        var out = rooms.map(function (r) {
+          return {
+            name: r.name, type: r.type,
+            x: r.s.x * L.bw, y: r.s.y * L.bd,
+            w: r.s.w * L.bw, h: r.s.h * L.bd,
+            area: r.s.w * L.bw * r.s.h * L.bd
+          };
+        });
+        L.floorsData.push({
+          name: i === 0 ? "Ground Floor" : (i === 1 ? "First Floor" : "Second Floor"),
+          rooms: out
+        });
+      }
+      /* Cost */
+      var rate = RATES[state.finish];
+      var roofFactor = state.roof === "sloped" ? 1.04 : 1.0;
+      L.rate = rate;
+      L.totalCost = L.builtUp * rate * roofFactor;
+      /* Vastu rules */
+      var facingGood = (L.facing === "east" || L.facing === "north");
+      L.rules = [
+        { label: "Kitchen in the south-east — the Agni (fire) corner", ok: L.vastu },
+        { label: L.floors > 1 ? "Master bedroom in the south-west, the heaviest corner" : "Main bedroom kept to the west / south-west side", ok: L.vastu },
+        { label: "Puja room in the north-east — the Ishanya corner", ok: L.vastu && L.puja, missText: !L.puja ? "Puja room switched off" : "Free plan moves puja off the Ishanya corner" },
+        { label: "Bath / WC on the north band, away from kitchen and puja", ok: true },
+        { label: "Main entrance opens from the road-facing side", ok: true },
+        { label: "Entrance from the east or north is the most favoured", ok: facingGood, missText: "A " + L.facing + "-facing entrance is workable, but scores lower" },
+        { label: "Staircase rises along the east wall, clear of the NE corner", ok: true }
+      ];
+      L.vastuScore = Math.round(100 * L.rules.filter(function (r) { return r.ok; }).length / L.rules.length);
+      return L;
+    }
+
+    /* ================= Plan rendering (SVG) ================= */
+    var FILLS = {
+      bed: "#dce9f5", bath: "#cfe9e6", kitchen: "#f6ddc4", living: "#e2edd4",
+      dining: "#f4e7bd", puja: "#ecdcf3", stair: "#dcdce2", passage: "#eef0f1",
+      store: "#e7dfd0", terrace: "#d5efdc", family: "#e6efdb", study: "#e0e7f0"
+    };
+    var TYPE_LABEL = {
+      bed: "Sleeping", bath: "Bath / WC", kitchen: "Kitchen", living: "Living", dining: "Dining",
+      puja: "Puja", stair: "Staircase", passage: "Circulation", store: "Store", terrace: "Terrace",
+      family: "Family", study: "Study"
+    };
+    var S = 16; /* svg units per foot */
+    function u(ft) { return ft * S; }
+
+    function doorArc(cx, cy, r, rot) {
+      return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + rot + ')" stroke="#5a6a72" stroke-width="1.4" fill="none">' +
+        '<path d="M0 0 L' + r + ' 0 A' + r + ' ' + r + ' 0 0 0 0 ' + (-r) + ' Z" fill="rgba(90,106,114,.08)"/></g>';
+    }
+    function windowMark(x, y, len, horiz) {
+      if (horiz) return '<g stroke="#2f6f8f" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '"/></g>' +
+        '<g stroke="#7fb3c8" stroke-width="1"><line x1="' + x + '" y1="' + (y - 3) + '" x2="' + (x + len) + '" y2="' + (y - 3) + '"/><line x1="' + x + '" y1="' + (y + 3) + '" x2="' + (x + len) + '" y2="' + (y + 3) + '"/></g>';
+      return '<g stroke="#2f6f8f" stroke-width="2"><line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + len) + '"/></g>' +
+        '<g stroke="#7fb3c8" stroke-width="1"><line x1="' + (x - 3) + '" y1="' + y + '" x2="' + (x - 3) + '" y2="' + (y + len) + '"/><line x1="' + (x + 3) + '" y1="' + y + '" x2="' + (x + 3) + '" y2="' + (y + len) + '"/></g>';
+    }
+
+    function roomDetail(r, bx, by) {
+      var x = bx + u(r.x), y = by + u(r.y), w = u(r.w), h = u(r.h), out = "";
+      var cx = x + w / 2, cy = y + h / 2;
+      if (r.type === "stair") {
+        var steps = Math.max(4, Math.floor(r.h / 0.95)), sw2 = w * 0.44, i, yy;
+        for (i = 1; i < steps; i++) { yy = y + (h / steps) * i; out += '<line x1="' + x + '" y1="' + yy + '" x2="' + (x + w) + '" y2="' + yy + '" stroke="#8a97a0" stroke-width="1"/>'; }
+        out += '<line x1="' + (x + sw2) + '" y1="' + y + '" x2="' + (x + sw2) + '" y2="' + (y + h) + '" stroke="#8a97a0" stroke-width="1"/>';
+        out += '<line x1="' + (x + w - sw2) + '" y1="' + y + '" x2="' + (x + w - sw2) + '" y2="' + (y + h) + '" stroke="#8a97a0" stroke-width="1"/>';
+        out += '<g stroke="#bc4a1e" stroke-width="2" fill="none"><line x1="' + cx + '" y1="' + (y + h - 12) + '" x2="' + cx + '" y2="' + (y + 16) + '"/><path d="M' + (cx - 5) + ' ' + (y + 24) + ' L' + cx + ' ' + (y + 13) + ' L' + (cx + 5) + ' ' + (y + 24) + '"/></g>';
+      }
+      if (r.type === "kitchen") {
+        var cw = Math.min(w * 0.62, u(7)), ch = u(2);
+        out += '<rect x="' + (x + w - cw) + '" y="' + y + '" width="' + cw + '" height="' + ch + '" fill="none" stroke="#8a6a4a" stroke-width="1.6"/>';
+        out += '<rect x="' + (x + w - cw) + '" y="' + y + '" width="' + ch + '" height="' + (h * 0.52) + '" fill="none" stroke="#8a6a4a" stroke-width="1.6"/>';
+        out += '<circle cx="' + (x + w - u(1.1)) + '" cy="' + (y + u(1)) + '" r="6" fill="none" stroke="#8a6a4a" stroke-width="1.4"/>';
+        out += '<rect x="' + (x + w - cw + 8) + '" y="' + (y + 3) + '" width="16" height="11" fill="none" stroke="#8a6a4a" stroke-width="1.2"/>';
+      }
+      if (r.type === "bath") {
+        out += '<ellipse cx="' + (x + u(0.9)) + '" cy="' + (y + u(0.9)) + '" rx="8" ry="11" fill="none" stroke="#4a7d78" stroke-width="1.5"/>';
+        out += '<rect x="' + (x + w - u(2.4)) + '" y="' + y + '" width="' + u(2.4) + '" height="' + u(2.4) + '" fill="rgba(74,125,120,.12)" stroke="#4a7d78" stroke-width="1.2"/>';
+        out += '<circle cx="' + (x + w - u(1.2)) + '" cy="' + (y + u(1.2)) + '" r="3.5" fill="#4a7d78"/>';
+        out += '<rect x="' + (x + u(0.35)) + '" y="' + (y + h - u(1.3)) + '" width="' + u(1.1) + '" height="' + u(0.8) + '" rx="4" fill="none" stroke="#4a7d78" stroke-width="1.2"/>';
+      }
+      if (r.type === "puja") {
+        out += '<rect x="' + (cx - 13) + '" y="' + (y + 7) + '" width="26" height="15" fill="none" stroke="#8a5aa0" stroke-width="1.5"/>';
+        out += '<circle cx="' + cx + '" cy="' + (y + 14.5) + '" r="3" fill="#b07d1e"/>';
+      }
+      return out;
+    }
+
+    function planSVG(L, floor) {
+      var marginL = u(5.2), marginT = u(4.6), marginR = u(5.6), marginB = u(5.4);
+      var W = marginL + u(L.width) + marginR, H = marginT + u(L.depth) + marginB;
+      var px = marginL, py = marginT; /* plot origin */
+      var bx = px + u(L.off.l), by = py + u(L.off.t); /* building origin */
+      var bw = u(L.bw), bd = u(L.bd);
+      var out = [];
+      out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(floor.name) + ' plan">');
+      out.push('<defs><pattern id="gridp" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#eef1f0" stroke-width="1"/></pattern></defs>');
+      out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fdfdfa"/>');
+      out.push('<rect x="' + px + '" y="' + py + '" width="' + u(L.width) + '" height="' + u(L.depth) + '" fill="url(#gridp)"/>');
+
+      /* Road on the facing side */
+      var roadFill = "#c9d1d4", roadTxt = "#43545f";
+      if (L.facing === "south") out.push('<rect x="' + px + '" y="' + (py + u(L.depth) + u(1.2)) + '" width="' + u(L.width) + '" height="' + u(2.6) + '" fill="' + roadFill + '"/><text x="' + (px + u(L.width) / 2) + '" y="' + (py + u(L.depth) + u(3.1)) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" letter-spacing="3" fill="' + roadTxt + '">ROAD</text>');
+      if (L.facing === "north") out.push('<rect x="' + px + '" y="' + (py - u(3.8)) + '" width="' + u(L.width) + '" height="' + u(2.6) + '" fill="' + roadFill + '"/><text x="' + (px + u(L.width) / 2) + '" y="' + (py - u(1.9)) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" letter-spacing="3" fill="' + roadTxt + '">ROAD</text>');
+      if (L.facing === "east") out.push('<rect x="' + (px + u(L.width) + u(1.2)) + '" y="' + py + '" width="' + u(2.6) + '" height="' + u(L.depth) + '" fill="' + roadFill + '"/><text transform="rotate(90 ' + (px + u(L.width) + u(2.9)) + ' ' + (py + u(L.depth) / 2) + ')" x="' + (px + u(L.width) + u(2.9)) + '" y="' + (py + u(L.depth) / 2) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" letter-spacing="3" fill="' + roadTxt + '">ROAD</text>');
+      if (L.facing === "west") out.push('<rect x="' + (px - u(3.8)) + '" y="' + py + '" width="' + u(2.6) + '" height="' + u(L.depth) + '" fill="' + roadFill + '"/><text transform="rotate(-90 ' + (px - u(2.2)) + ' ' + (py + u(L.depth) / 2) + ')" x="' + (px - u(2.2)) + '" y="' + (py + u(L.depth) / 2) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" letter-spacing="3" fill="' + roadTxt + '">ROAD</text>');
+
+      /* Parking in the front setback */
+      if (L.parking && floor === L.floorsData[0]) {
+        var carW = u(6), carH = u(13), cxp, cyp, rot = "";
+        if (L.facing === "south" && L.off.b >= 6) { cxp = bx + bw - carW - u(0.4); cyp = py + u(L.depth) - carH - u(0.3); }
+        else if (L.facing === "north" && L.off.t >= 6) { cxp = bx + bw - carW - u(0.4); cyp = py + u(0.3); }
+        else if (L.facing === "east" && L.off.r >= 6) { cxp = px + u(L.width) - carH - u(0.3); cyp = by + u(0.4); rot = ' transform="rotate(90 ' + (cxp + carH / 2) + ' ' + (cyp + carW / 2) + ')"'; cxp = cxp + (carH - carW) / 2; cyp = cyp - (carH - carW) / 2; }
+        else if (L.facing === "west" && L.off.l >= 6) { cxp = px + u(0.3); cyp = by + u(0.4); rot = ' transform="rotate(90 ' + (cxp + carH / 2) + ' ' + (cyp + carW / 2) + ')"'; cxp = cxp + (carH - carW) / 2; cyp = cyp - (carH - carW) / 2; }
+        if (typeof cxp !== "undefined") {
+          out.push('<g' + rot + ' opacity="0.85"><rect x="' + cxp + '" y="' + cyp + '" width="' + carW + '" height="' + carH + '" rx="16" fill="#dfe6ea" stroke="#7d8f99" stroke-width="1.6"/><rect x="' + (cxp + 7) + '" y="' + (cyp + carH * 0.28) + '" width="' + (carW - 14) + '" height="' + (carH * 0.3) + '" rx="6" fill="#b9cbd4"/><rect x="' + (cxp + 7) + '" y="' + (cyp + carH * 0.66) + '" width="' + (carW - 14) + '" height="' + (carH * 0.18) + '" rx="5" fill="#b9cbd4"/></g>');
+          out.push('<text x="' + (px + u(1)) + '" y="' + (L.facing === "south" ? py + u(L.depth) - u(0.5) : py + u(2)) + '" font-family="IBM Plex Mono" font-size="11" fill="#71828d">PARKING</text>');
+        }
+      }
+
+      /* Open-to-sky setback shading + plot boundary */
+      out.push('<rect x="' + px + '" y="' + py + '" width="' + u(L.width) + '" height="' + u(L.depth) + '" fill="none" stroke="#43545f" stroke-width="2" stroke-dasharray="9 5"/>');
+      out.push('<text x="' + (px + 4) + '" y="' + (py - 8) + '" font-family="IBM Plex Mono" font-size="11.5" fill="#43545f">PLOT LINE</text>');
+
+      /* Rooms */
+      floor.rooms.forEach(function (r) {
+        var x = bx + u(r.x), y = by + u(r.y), w = u(r.w), h = u(r.h);
+        out.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (FILLS[r.type] || "#eee") + '" stroke="#33505f" stroke-width="1.6"/>');
+      });
+      floor.rooms.forEach(function (r) { out.push(roomDetail(r, bx, by)); });
+
+      /* Windows on exterior walls + door swings near the passage */
+      var passage = null;
+      floor.rooms.forEach(function (r) { if (r.type === "passage") passage = r; });
+      floor.rooms.forEach(function (r) {
+        var x = bx + u(r.x), y = by + u(r.y), w = u(r.w), h = u(r.h);
+        if (r.type !== "terrace") {
+          var wl = Math.min(w * 0.42, u(5));
+          if (Math.abs(r.y) < 0.01 && w > u(4.4)) out.push(windowMark(x + (w - wl) / 2, y, wl, true));
+          if (Math.abs(r.y + r.h - L.bd) < 0.6 && w > u(4.4)) out.push(windowMark(x + (w - wl) / 2, y + h, wl, true));
+          var hl = Math.min(h * 0.42, u(5));
+          if (Math.abs(r.x) < 0.01 && h > u(4.4)) out.push(windowMark(x, y + (h - hl) / 2, hl, false));
+          if (Math.abs(r.x + r.w - L.bw) < 0.6 && h > u(4.4)) out.push(windowMark(x + w, y + (h - hl) / 2, hl, false));
+        }
+        if (passage && r.type !== "passage" && r.type !== "stair" && r.type !== "terrace") {
+          var pcx = bx + u(passage.x + passage.w / 2), pcy = by + u(passage.y + passage.h / 2);
+          var dx = x + w / 2, dy = y + h / 2;
+          var cornerX = (pcx < dx) ? x + 3 : x + w - 3;
+          var cornerY = (pcy < dy) ? y + 3 : y + h - 3;
+          var rot = (pcx < dx) ? (pcy < dy ? 0 : 270) : (pcy < dy ? 90 : 180);
+          out.push(doorArc(cornerX, cornerY, Math.min(u(2.8), w * 0.4, h * 0.4), rot));
+        }
+      });
+
+      /* Outer wall (thick) */
+      out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bd + '" fill="none" stroke="#15242f" stroke-width="5"/>');
+
+      /* Main entrance marker on the road side (ground floor only) */
+      if (floor === L.floorsData[0]) {
+        var ex, ey, lab = "MAIN GATE";
+        if (L.facing === "south") { ex = bx + bw * 0.21; ey = by + bd; out.push('<rect x="' + (ex - 16) + '" y="' + (ey - 3) + '" width="32" height="6" fill="#fdfdfa"/><g stroke="#bc4a1e" stroke-width="2.4"><line x1="' + ex + '" y1="' + (ey + 14) + '" x2="' + ex + '" y2="' + (ey + 3) + '"/><path d="M' + (ex - 5) + ' ' + (ey + 9) + ' L' + ex + ' ' + (ey + 1) + ' L' + (ex + 5) + ' ' + (ey + 9) + '"/></g>'); }
+        if (L.facing === "north") { ex = bx + bw * 0.21; ey = by; out.push('<rect x="' + (ex - 16) + '" y="' + (ey - 3) + '" width="32" height="6" fill="#fdfdfa"/><g stroke="#bc4a1e" stroke-width="2.4"><line x1="' + ex + '" y1="' + (ey - 14) + '" x2="' + ex + '" y2="' + (ey - 3) + '"/><path d="M' + (ex - 5) + ' ' + (ey - 9) + ' L' + ex + ' ' + (ey - 1) + ' L' + (ex + 5) + ' ' + (ey - 9) + '"/></g>'); }
+        if (L.facing === "east") { ex = bx + bw; ey = by + bd * 0.82; out.push('<rect x="' + (ex - 3) + '" y="' + (ey - 16) + '" width="6" height="32" fill="#fdfdfa"/><g stroke="#bc4a1e" stroke-width="2.4"><line x1="' + (ex + 14) + '" y1="' + ey + '" x2="' + (ex + 3) + '" y2="' + ey + '"/><path d="M' + (ex + 9) + ' ' + (ey - 5) + ' L' + (ex + 1) + ' ' + ey + ' L' + (ex + 9) + ' ' + (ey + 5) + '"/></g>'); }
+        if (L.facing === "west") { ex = bx; ey = by + bd * 0.82; out.push('<rect x="' + (ex - 3) + '" y="' + (ey - 16) + '" width="6" height="32" fill="#fdfdfa"/><g stroke="#bc4a1e" stroke-width="2.4"><line x1="' + (ex - 14) + '" y1="' + ey + '" x2="' + (ex - 3) + '" y2="' + ey + '"/><path d="M' + (ex - 9) + ' ' + (ey - 5) + ' L' + (ex - 1) + ' ' + ey + ' L' + (ex - 9) + ' ' + (ey + 5) + '"/></g>'); }
+      }
+
+      /* Room labels */
+      floor.rooms.forEach(function (r) {
+        var x = bx + u(r.x), y = by + u(r.y), w = u(r.w), h = u(r.h);
+        var cx = x + w / 2, cy = y + h / 2;
+        var words = r.name.split(" ");
+        var lines = [r.name];
+        if (w < 118 && words.length > 1) { lines = [words.slice(0, Math.ceil(words.length / 2)).join(" "), words.slice(Math.ceil(words.length / 2)).join(" ")]; }
+        var fs = w < 76 || h < 62 ? 10.5 : 13;
+        var startY = cy - (lines.length - 1) * (fs / 2) - 4;
+        lines.forEach(function (ln, i) {
+          out.push('<text x="' + cx + '" y="' + (startY + i * (fs + 1.5)) + '" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="' + fs + '" fill="#1d303d">' + esc(ln) + '</text>');
+        });
+        if (w > 62 && h > 56) out.push('<text x="' + cx + '" y="' + (startY + lines.length * (fs + 1.5) + 3) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" fill="#54656f">' + fmtDims(r.w, r.h) + '</text>');
+        if (w > 62 && h > 74) out.push('<text x="' + cx + '" y="' + (startY + lines.length * (fs + 1.5) + 16) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7c8b93">' + Math.round(r.area) + ' sq ft</text>');
+      });
+
+      /* Overall dimensions */
+      var dimY = py - u(1.5);
+      out.push('<g stroke="#54656f" stroke-width="1.2"><line x1="' + px + '" y1="' + dimY + '" x2="' + (px + u(L.width)) + '" y2="' + dimY + '"/><line x1="' + px + '" y1="' + (dimY - 5) + '" x2="' + px + '" y2="' + (dimY + 5) + '"/><line x1="' + (px + u(L.width)) + '" y1="' + (dimY - 5) + '" x2="' + (px + u(L.width)) + '" y2="' + (dimY + 5) + '"/></g>');
+      out.push('<text x="' + (px + u(L.width) / 2) + '" y="' + (dimY - 7) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" font-weight="600" fill="#33505f">' + fmtFt(L.width) + '</text>');
+      var dimX = px + u(L.width) + u(1.6);
+      out.push('<g stroke="#54656f" stroke-width="1.2"><line x1="' + dimX + '" y1="' + py + '" x2="' + dimX + '" y2="' + (py + u(L.depth)) + '"/><line x1="' + (dimX - 5) + '" y1="' + py + '" x2="' + (dimX + 5) + '" y2="' + py + '"/><line x1="' + (dimX - 5) + '" y1="' + (py + u(L.depth)) + '" x2="' + (dimX + 5) + '" y2="' + (py + u(L.depth)) + '"/></g>');
+      out.push('<text transform="rotate(90 ' + (dimX + 15) + ' ' + (py + u(L.depth) / 2) + ')" x="' + (dimX + 15) + '" y="' + (py + u(L.depth) / 2) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" font-weight="600" fill="#33505f">' + fmtFt(L.depth) + '</text>');
+
+      /* Building width dimension (bottom) */
+      var dimY2 = py + u(L.depth) + u(0.9);
+      out.push('<g stroke="#98a6ad" stroke-width="1"><line x1="' + bx + '" y1="' + dimY2 + '" x2="' + (bx + bw) + '" y2="' + dimY2 + '"/></g>');
+      out.push('<text x="' + (bx + bw / 2) + '" y="' + (dimY2 + 15) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#71828d">building ' + fmtFt(L.bw) + ' \u00D7 ' + fmtFt(L.bd) + '</text>');
+
+      /* Compass */
+      var nx = px - u(2.9), ny = py + u(1.2);
+      out.push('<g><circle cx="' + nx + '" cy="' + ny + '" r="17" fill="#fff" stroke="#33505f" stroke-width="1.4"/><path d="M' + nx + ' ' + (ny - 12) + ' L' + (nx + 4.5) + ' ' + (ny + 5) + ' L' + nx + ' ' + (ny + 1.5) + ' L' + (nx - 4.5) + ' ' + (ny + 5) + ' Z" fill="#bc4a1e"/><text x="' + nx + '" y="' + (ny - 22) + '" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="12" fill="#33505f">N</text></g>');
+      /* Scale bar */
+      var sbx = px, sby = H - u(1.1);
+      out.push('<g font-family="IBM Plex Mono" font-size="10" fill="#54656f"><rect x="' + sbx + '" y="' + sby + '" width="' + u(5) + '" height="5" fill="#33505f"/><rect x="' + (sbx + u(5)) + '" y="' + sby + '" width="' + u(5) + '" height="5" fill="#fff" stroke="#33505f" stroke-width="1"/><text x="' + sbx + '" y="' + (sby - 4) + '">0</text><text x="' + (sbx + u(5) - 4) + '" y="' + (sby - 4) + '">5\u2032</text><text x="' + (sbx + u(10) - 8) + '" y="' + (sby - 4) + '">10\u2032</text></g>');
+
+      out.push('</svg>');
+      return out.join("");
+    }
+
+    /* ================= Elevation ================= */
+    function elevationSVG(L) {
+      var fw = Math.min(L.bw, 34), fh = 10.5;
+      var W = 320, scaleX = (W - 40) / fw, scaleY = 34 / fh * 0.92;
+      var totalH = L.floors * fh + 4;
+      var H = totalH * scaleY + 46;
+      var x0 = 20, groundY = H - 30;
+      var bwpx = fw * scaleX;
+      var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Front elevation sketch">'];
+      out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none"/>');
+      for (var f = 0; f < L.floors; f++) {
+        var yTop = groundY - (f + 1) * fh * scaleY;
+        out.push('<rect x="' + x0 + '" y="' + yTop + '" width="' + bwpx + '" height="' + (fh * scaleY) + '" fill="' + (f % 2 ? "#e8ddcb" : "#efe6d4") + '" stroke="#5a4632" stroke-width="1.6"/>');
+        var cols = Math.max(2, Math.floor(fw / 9));
+        for (var c = 0; c < cols; c++) {
+          var wx = x0 + (c + 0.5) * (bwpx / cols) - 13;
+          var isDoor = f === 0 && c === 0;
+          if (isDoor) out.push('<rect x="' + wx + '" y="' + (groundY - fh * scaleY * 0.72) + '" width="26" height="' + (fh * scaleY * 0.72) + '" fill="#7a4a28" stroke="#5a4632" stroke-width="1.2"/>');
+          else out.push('<rect x="' + wx + '" y="' + (yTop + fh * scaleY * 0.26) + '" width="26" height="' + (fh * scaleY * 0.44) + '" fill="#a8c4d4" stroke="#5a4632" stroke-width="1.2"/><line x1="' + (wx + 13) + '" y1="' + (yTop + fh * scaleY * 0.26) + '" x2="' + (wx + 13) + '" y2="' + (yTop + fh * scaleY * 0.70) + '" stroke="#5a4632" stroke-width="1"/>');
+        }
+        out.push('<rect x="' + (x0 - 3) + '" y="' + (yTop - 4) + '" width="' + (bwpx + 6) + '" height="4" fill="#8a97a0"/>');
+      }
+      var topY = groundY - L.floors * fh * scaleY - 4;
+      if (state.roof === "sloped") {
+        var peak = topY - bwpx * 0.26;
+        out.push('<path d="M' + (x0 - 8) + ' ' + topY + ' L' + (x0 + bwpx / 2) + ' ' + peak + ' L' + (x0 + bwpx + 8) + ' ' + topY + '" fill="none" stroke="#9c3a13" stroke-width="5" stroke-linecap="round"/>');
+        out.push('<path d="M' + (x0 - 2) + ' ' + (topY - 2) + ' L' + (x0 + bwpx / 2) + ' ' + (peak + 5) + ' L' + (x0 + bwpx + 2) + ' ' + (topY - 2) + '" fill="rgba(188,74,30,.18)"/>');
+      } else {
+        out.push('<rect x="' + (x0 - 3) + '" y="' + (topY - 12) + '" width="' + (bwpx + 6) + '" height="12" fill="none" stroke="#5a4632" stroke-width="1.6"/>');
+        out.push('<rect x="' + (x0 + bwpx * 0.62) + '" y="' + (topY - 30) + '" width="' + (bwpx * 0.2) + '" height="18" fill="#e8ddcb" stroke="#5a4632" stroke-width="1.4"/>');
+      }
+      out.push('<line x1="6" y1="' + groundY + '" x2="' + (W - 6) + '" y2="' + groundY + '" stroke="#43545f" stroke-width="2.4"/>');
+      out.push('<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#71828d">front \u00B7 facing ' + state.facing + ' \u00B7 approx. ' + Math.round(L.floors * 10.5 + (state.roof === "sloped" ? 6 : 3)) + ' ft tall</text>');
+      out.push('</svg>');
+      return out.join("");
+    }
+
+    /* ================= Page rendering ================= */
+    var lastLayout = null;
+
+    function render() {
+      var L = computeLayout();
+      lastLayout = L;
+      if (state.view !== "all" && Number(state.view) >= L.floors) state.view = "all";
+
+      /* Header stats */
+      $("hs-area").textContent = groupIN(L.plotArea) + " sq ft";
+      $("hs-built").textContent = groupIN(L.builtUp) + " sq ft";
+      $("hs-cost").textContent = fmtNPR(L.totalCost);
+      $("foot-spec").textContent = state.beds + " BHK \u00B7 " + L.floors + (L.floors > 1 ? " floors" : " floor") + " \u00B7 plot " + L.width + "\u2032 \u00D7 " + L.depth + "\u2032 \u00B7 " + state.facing + "-facing";
+
+      /* Control readouts */
+      $("v-width").textContent = state.width + " ft";
+      $("v-depth").textContent = state.depth + " ft";
+      $("v-beds").textContent = state.beds;
+      $("v-floors").textContent = state.floors;
+      $("land-note").textContent = "Land = " + groupIN(L.plotArea) + " sq ft \u2248 " + landUnits(L.plotArea) +
+        ". Building footprint " + fmtFt(L.bw) + " \u00D7 " + fmtFt(L.bd) + " after setbacks.";
+
+      /* Floor tabs */
+      var tabs = ['<button data-view="all" aria-pressed="' + (state.view === "all") + '">All floors</button>'];
+      L.floorsData.forEach(function (f, i) {
+        tabs.push('<button data-view="' + i + '" aria-pressed="' + (String(state.view) === String(i)) + '">' + f.name.replace(" Floor", "") + '</button>');
+      });
+      $("floor-tabs").innerHTML = tabs.join("");
+
+      /* Sheets */
+      var sheets = "";
+      L.floorsData.forEach(function (f, i) {
+        if (state.view !== "all" && Number(state.view) !== i) return;
+        sheets += '<div class="sheet"><div class="sheet-title"><b>' + f.name.toUpperCase() + '</b><span>floor area ' + groupIN(Math.round(L.footprint)) + ' sq ft \u00B7 RCC frame \u00B7 9\u2033 external walls</span></div>' + planSVG(L, f) + '</div>';
+      });
+      $("sheet-wrap").innerHTML = sheets;
+
+      /* Legend */
+      var seen = {}, leg = "";
+      L.floorsData[0].rooms.concat(L.floorsData.length > 1 ? L.floorsData[1].rooms : []).forEach(function (r) {
+        if (seen[r.type]) return; seen[r.type] = 1;
+        leg += '<span><i class="swatch" style="background:' + FILLS[r.type] + '"></i>' + TYPE_LABEL[r.type] + '</span>';
+      });
+      leg += '<span><i class="swatch" style="background:#fff;border-color:#2f6f8f"></i>Window</span><span><i class="swatch" style="background:#fff;border-color:#bc4a1e"></i>Entrance / stair direction</span>';
+      $("legend").innerHTML = leg;
+
+      /* Numbers */
+      var coverage = Math.round(100 * L.footprint / L.plotArea);
+      var openPct = 100 - coverage;
+      var stats = [
+        { v: groupIN(L.plotArea) + " sq ft", k: "Plot area \u00B7 " + landUnits(L.plotArea) },
+        { v: groupIN(Math.round(L.footprint)) + " sq ft", k: "Footprint per floor" },
+        { v: groupIN(Math.round(L.builtUp)) + " sq ft", k: "Total built-up, " + L.floors + (L.floors > 1 ? " floors" : " floor") },
+        { v: coverage + "%", k: "Ground coverage \u00B7 " + openPct + "% stays open" },
+        { v: (L.builtUp / L.plotArea).toFixed(2), k: "Floor-area ratio (FAR)" },
+        { v: state.beds + " bed \u00B7 " + countType(L, "bath") + " bath", k: "Plus kitchen, dining" + (L.puja ? ", puja" : "") }
+      ];
+      $("stat-grid").innerHTML = stats.map(function (s) {
+        return '<div class="stat"><div class="v">' + s.v + '</div><div class="k">' + s.k + '</div></div>';
+      }).join("");
+
+      /* Cost */
+      $("cost-total").innerHTML = esc(fmtNPR(L.totalCost)) + ' <small>\u2248 NPR ' + groupIN(L.totalCost) + '</small>';
+      $("cost-rate").textContent = FINISH_LABEL[state.finish] + " finish at NPR " + groupIN(L.rate) + " / sq ft of built-up area" + (state.roof === "sloped" ? ", sloped roof included" : "") + ".";
+      var parts = [
+        { name: "Foundation + RCC structure", pct: 42, cls: "" },
+        { name: "Brickwork, plaster + flooring base", pct: 18, cls: "teal" },
+        { name: "Finishing — tiles, paint, fittings", pct: state.finish === "premium" ? 27 : (state.finish === "basic" ? 19 : 23), cls: "gold" },
+        { name: "Plumbing + electrical", pct: 10, cls: "teal" },
+        { name: "Doors, windows + staircase", pct: state.finish === "premium" ? 3 : (state.finish === "basic" ? 11 : 7), cls: "" }
+      ];
+      var sum = parts.reduce(function (a, p) { return a + p.pct; }, 0);
+      $("cost-bars").innerHTML = parts.map(function (p) {
+        var val = L.totalCost * p.pct / sum;
+        return '<div class="bar-row"><div class="lab"><span>' + p.name + '</span><b>' + fmtNPR(val) + '</b></div><div class="bar ' + p.cls + '"><i style="width:' + Math.round(100 * p.pct / sum) + '%"></i></div></div>';
+      }).join("");
+
+      /* Vastu */
+      var score = L.vastuScore;
+      var color = score >= 85 ? "#0e5a55" : (score >= 60 ? "#b07d1e" : "#b3452e");
+      $("score-ring").style.background = "conic-gradient(" + color + " " + (score * 3.6) + "deg, var(--line) 0deg)";
+      $("score-num").textContent = score;
+      $("score-num").style.color = color;
+      $("score-word").textContent = score >= 85 ? "Strongly Vastu-aligned" : (score >= 60 ? "Mostly aligned" : "Free plan — Vastu relaxed");
+      $("score-sub").textContent = state.vastu ? "Directions follow the compass, not the road." : "You chose the free plan; two key placements move.";
+      $("rule-list").innerHTML = L.rules.map(function (r) {
+        return '<li class="' + (r.ok ? "" : "miss") + '"><span class="mark">' + (r.ok ? "\u2713" : "\u00D7") + '</span><span>' + esc(r.label) + (r.ok ? "" : (r.missText ? ' <span style="color:var(--muted)">— ' + esc(r.missText) + '</span>' : "")) + '</span></li>';
+      }).join("");
+
+      /* Elevation */
+      $("elev-wrap").innerHTML = elevationSVG(L);
+
+      /* Schedule */
+      var sched = "";
+      L.floorsData.forEach(function (f) {
+        sched += '<div class="floor-name">' + f.name + '</div>';
+        f.rooms.forEach(function (r) {
+          sched += '<div class="row"><span class="r">' + esc(r.name) + '</span><span class="d">' + fmtDims(r.w, r.h) + ' \u00B7 ' + Math.round(r.area) + ' sf</span></div>';
+        });
+      });
+      $("sched").innerHTML = sched;
+    }
+    function countType(L, t) { var n = 0; L.floorsData.forEach(function (f) { f.rooms.forEach(function (r) { if (r.type === t) n++; }); }); return n; }
+
+    /* ================= Downloads ================= */
+    function download(name, blob) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    }
+    $("btn-png").addEventListener("click", function () {
+      var wrap = $("sheet-wrap");
+      var svg = wrap.querySelector("svg");
+      if (!svg) return;
+      var clone = svg.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      var xml = new XMLSerializer().serializeToString(clone);
+      var img = new Image();
+      var url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+      img.onload = function () {
+        var canvas = document.createElement("canvas");
+        var k = 2.2;
+        canvas.width = img.width * k; canvas.height = img.height * k;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (b) { if (b) download("ghar-plan.png", b); }, "image/png");
+      };
+      img.src = url;
+    });
+    $("btn-brief").addEventListener("click", function () {
+      var L = lastLayout; if (!L) return;
+      var lines = [];
+      lines.push("GHAR DESIGN STUDIO — HOME PLAN BRIEF");
+      lines.push("===================================");
+      lines.push("Plot: " + state.width + " ft x " + state.depth + " ft = " + groupIN(L.plotArea) + " sq ft (" + landUnits(L.plotArea) + "), road facing " + state.facing);
+      lines.push("Home: " + state.beds + " BHK, " + L.floors + " floor(s), " + (state.vastu ? "Vastu-aligned" : "free plan") + ", " + state.roof + " roof");
+      lines.push("Building footprint: " + fmtFt(L.bw) + " x " + fmtFt(L.bd) + " = " + groupIN(Math.round(L.footprint)) + " sq ft (" + Math.round(100 * L.footprint / L.plotArea) + "% coverage)");
+      lines.push("Total built-up area: " + groupIN(Math.round(L.builtUp)) + " sq ft");
+      lines.push("Vastu score: " + L.vastuScore + "/100");
+      lines.push("");
+      lines.push("ESTIMATED COST (" + FINISH_LABEL[state.finish] + " finish @ NPR " + groupIN(L.rate) + "/sq ft)");
+      lines.push("Total: NPR " + groupIN(L.totalCost) + " (" + fmtNPR(L.totalCost) + ")");
+      lines.push("Excludes land, approval fees and furniture.");
+      lines.push("");
+      lines.push("ROOM SCHEDULE");
+      L.floorsData.forEach(function (f) {
+        lines.push("");
+        lines.push(f.name + ":");
+        f.rooms.forEach(function (r) { lines.push("  - " + r.name + ": " + fmtDims(r.w, r.h) + ", " + Math.round(r.area) + " sq ft"); });
+      });
+      lines.push("");
+      lines.push("Note: concept plan for discussion with your architect/engineer — not a construction drawing. Verify setbacks and approvals with your municipality, and design the structure to NBC 105.");
+      download("ghar-plan-brief.txt", new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    });
+
+    /* ================= Controls wiring ================= */
+    $("in-width").addEventListener("input", function () { state.width = Number(this.value); render(); });
+    $("in-depth").addEventListener("input", function () { state.depth = Number(this.value); render(); });
+    function segWire(id, attr, apply) {
+      $(id).addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        apply(b.getAttribute(attr));
+        Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        render();
+      });
+    }
+    segWire("seg-facing", "data-facing", function (v) { state.facing = v; });
+    segWire("seg-vastu", "data-vastu", function (v) { state.vastu = v === "on"; });
+    segWire("seg-finish", "data-finish", function (v) { state.finish = v; });
+    segWire("seg-roof", "data-roof", function (v) { state.roof = v; });
+
+    function setSeg(id, attr, value) {
+      Array.prototype.forEach.call($(id).querySelectorAll("button"), function (x) {
+        x.setAttribute("aria-pressed", String(x.getAttribute(attr) === value));
+      });
+    }
+    $("presets").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var p = {
+        kathmandu: [33, 42, "south"], compact: [30, 40, "south"], family: [32, 50, "east"],
+        terai: [40, 60, "south"], hills: [26, 38, "east"]
+      }[b.getAttribute("data-preset")];
+      if (!p) return;
+      state.width = p[0]; state.depth = p[1]; state.facing = p[2];
+      $("in-width").value = p[0]; $("in-depth").value = p[1];
+      setSeg("seg-facing", "data-facing", p[2]);
+      Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      render();
+    });
+    $("toggles").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var key = b.getAttribute("data-toggle");
+      state[key] = !state[key];
+      b.setAttribute("aria-pressed", String(state[key]));
+      render();
+    });
+    $("bed-minus").addEventListener("click", function () { state.beds = clamp(state.beds - 1, 1, 5); render(); });
+    $("bed-plus").addEventListener("click", function () { state.beds = clamp(state.beds + 1, 1, 5); render(); });
+    $("fl-minus").addEventListener("click", function () { state.floors = clamp(state.floors - 1, 1, 3); render(); });
+    $("fl-plus").addEventListener("click", function () { state.floors = clamp(state.floors + 1, 1, 3); render(); });
+    $("floor-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      state.view = b.getAttribute("data-view");
+      render();
+    });
+    $("btn-shuffle").addEventListener("click", function () {
+      var plots = [[28, 44], [34, 46], [30, 52], [38, 55], [26, 40], [42, 58], [31, 43]];
+      var p = plots[Math.floor(Math.random() * plots.length)];
+      var faces = ["south", "east", "north", "west"];
+      state.width = p[0]; state.depth = p[1];
+      state.facing = faces[Math.floor(Math.random() * faces.length)];
+      state.beds = 2 + Math.floor(Math.random() * 3);
+      state.floors = 1 + Math.floor(Math.random() * 3);
+      $("in-width").value = p[0]; $("in-depth").value = p[1];
+      setSeg("seg-facing", "data-facing", state.facing);
+      render();
+    });
+
+    render();
+    </script>
+  </body>
+</html>
