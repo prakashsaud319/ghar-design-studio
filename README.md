@@ -1,5 +1,7 @@
 # Ghar Design Studio — Nepali Home Plan Generator
 
+Built by **Prakash Saud** — B.Arch. student at Far-Western University, Mahendranagar, Nepal. Portfolio: https://www.saudprakash.com.np · LinkedIn: https://www.linkedin.com/in/prakashsaud
+
 A **parametric floor plan generator for Nepali homes**. Set a plot, a road facing and the family's requirements, and it instantly draws real architectural floor plans for every floor — then prices the build in NPR. Built by **Prakash Saud**, B.Arch. student (3rd semester), Far Western University, School of Engineering, Mahendranagar, Nepal.
 
 **Live app:** open `index.html` in any browser — no server or build step needed.
